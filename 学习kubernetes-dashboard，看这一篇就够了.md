@@ -151,8 +151,11 @@ token:      eyJhbGciOiJSUzI1NiIsImtpZCI6IiJ9.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2V
 
 1. 无法下载k8s.gcr.io/metrics-server-amd64镜像
 2. 无法解释集群的主机名，日志出现 no such host 这样的关键字
+3. 证书错误，日志出现 x509: cannot validate certificate for 192.168.33.11 because it doesn’t contain any IP SANs
 
-对于第1个问题，使用国内镜像就可以了，第2个问题有2个思路，一个思路是在coredns添加主机记录，另一个思路是配置metrics server优先使用ip地址，以下是 metrics-server-deployment.yaml 修改处
+1. 第1个问题，使用国内镜像就可以了
+2. 第2个问题有2个思路，一个思路是在coredns添加主机记录，另一个思路是配置 metrics-server 的启动参数中修改kubelet-preferred-address-types参数，优先使用ip地址，以下是 metrics-server-deployment.yaml 修改处
+3. 第3个问题也有2个思路，一个思路是apiserver使用TLS Bootstrap，另一个思路是添加 metrics-server 的启动参数--kubelet-insecure-tls 参数跳过证书校验（官网上已指出该方案不建议）
 
 ```
 λ git diff metrics-server-deployment.yaml 
@@ -174,3 +177,7 @@ index e4bfeaf..9595be3 100644
          - name: main-port
            containerPort: 4443
 ```
+
+现在执行 kubectl top nodes pods，就能查看到数据了
+
+使用浏览器打开 kubernetes dashboard，也能看到界面多了2个仪表盘：cpu 仪表盘 和 memory 仪表盘
