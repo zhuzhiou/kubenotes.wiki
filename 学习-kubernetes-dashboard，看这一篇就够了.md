@@ -1,4 +1,6 @@
-# kubernetes dashboard
+# 安装 kubernetes dashboard
+
+## kubernetes dashboard
 
 `kubernetes dashboard` 是基于web的kubernetes用户界面，它提供一个可视化的 Web 界面来查看当前集群的各种信息。用户可以用 `kubernetes dashboard` 部署容器化的应用、监控应用的状态、执行故障排查任务以及管理 Kubernetes 各种资源。
 
@@ -9,9 +11,14 @@
 部署命令在官网就有，就是我们熟悉的 manifest 文件部署
 ```
 $ kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.0.0-rc5/aio/deploy/recommended.yaml
+The connection to the server raw.githubusercontent.com was refused - did you specify the right host or port?
 ```
 
-> `githubusercontent.com` 不稳定，如果无法访问上面这个地址，也可以使用浏览打开`https://github.com/kubernetes/dashboard/blob/v2.0.0-rc5/aio/deploy/recommended.yaml`，复制内容到本地后执行`kubectl apply -f recommended.yaml`也是一样的
+这个提示是因为无法访问上面这个地址，使用浏览打开`https://github.com/kubernetes/dashboard/blob/v2.0.0-rc5/aio/deploy/recommended.yaml`，复制内容到本地。
+
+```
+kubectl apply -f recommended.yaml
+```
 
 我们查看容器列表，可以看到容器的状态最终变为Running，这表示已正常运行
 ```
@@ -53,7 +60,7 @@ KubeDNS is running at https://192.168.1.129:6443/api/v1/namespaces/kube-system/s
 https://192.168.1.129:6443/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/
 ```
 
-> 除非你的浏览器安装了apiserver客户端证书，否则会提示403无权访问，如果做一个用户证书不在这里详述。
+> 除非你的浏览器安装了apiserver客户端证书，否则会提示403无权访问
 
 #### 使用 cfssl 生成用户证书
 
@@ -63,7 +70,7 @@ $ cat << EOF > zhuzhiou-csr.json
 {
   "CN": "zhuzhiou",
   "hosts": [
-    "172.16.30.37"
+    "192.168.1.129"
   ],
   "key": {
     "algo": "rsa",
@@ -91,7 +98,7 @@ $ openssl pkcs12 -export -clcerts -inkey zhuzhiou-key.pem -in zhuzhiou.pem -out 
 
 ### 从你的本地机器连接到 apiserver 服务
 
-除了在浏览器安装证书，kubectl proxy可以处理认证。
+除了在浏览器安装证书，kubectl proxy也可以处理认证。
 
 ```
 $ kubectl proxy
@@ -106,6 +113,8 @@ http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kube
 
 ### 使用令牌登陆
 
+上面浏览器打开的 `kubernetes dashboard`，是需要通过config或者token授权才能登陆，但是dashboard本身不提供授权，因为dashborad是一个pod，实际上我们是使用这个pod认证到k8s的集群中去的，我们需要为dashborad的pod提供config或者token认证，所以这里的认证主体应该是serviceaccount
+
 创建一个管理员
 ```
 $ kubectl -n kubernetes-dashboard create sa administrator
@@ -115,3 +124,18 @@ $ kubectl -n kubernetes-dashboard create sa administrator
 ```
 $ kubectl create clusterrolebinding kubernetes-dashboard:administrator --clusterrole=cluster-admin --serviceaccount=kubernetes-dashboard:administrator
 ```
+
+获取令牌名称
+```
+$ kubectl -n kubernetes-dashboard get sa administrator -o jsonpath='{.secrets[*].name}'
+administrator-token-chg5t
+```
+
+获取令牌
+```
+$ kubectl -n kubernetes-dashboard describe secret administrator-token-chg5t
+...
+token:      eyJhbGciOiJSUzI1NiIsImtpZCI6IiJ9.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9uYW1lc3BhY2UiOiJrdWJlcm5ldGVzLWRhc2hib2FyZCIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VjcmV0Lm5hbWUiOiJhZG1pbmlzdHJhdG9yLXRva2VuLWNoZzV0Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9zZXJ2aWNlLWFjY291bnQubmFtZSI6ImFkbWluaXN0cmF0b3IiLCJrdWJlcm5ldGVzLmlvL3NlcnZpY2VhY2NvdW50L3NlcnZpY2UtYWNjb3VudC51aWQiOiIyYjVlODExYi1jZDliLTQwZTQtYjc5MS1hNTgyYWZiYjVhMGMiLCJzdWIiOiJzeXN0ZW06c2VydmljZWFjY291bnQ6a3ViZXJuZXRlcy1kYXNoYm9hcmQ6YWRtaW5pc3RyYXRvciJ9.bddsoUFPPczp1Z2Fs4ZaJX-5jzjA9ZczC0mUYehOcd3nfVoOTpjsgg7M9a82QWjjrevdprWgh5zgUZM5JSjcwTgxR_Dt3kgL-TuFz9-QNVYfdh8nM9ELIhZ2nb7bwm4GHbwW1NYVfVSIJNfDTcSQ2FoI9vQg7FSSxipeyRANPXJYrEi-Xuh731ognMKb64azaRzgKlSPdSNdTNjUuok-6UvfGRJcg7qmTEilfgyIZH5ykdNvB-nJ057rYiRW5Y9GWdRPg3eMzC7u2x5OuKBkoWg-9uR5Idg80mhlUGEUWF83lZr-If-iPM6JnV95OYiwTqttjcxu9taBmBwBClY4wA
+```
+
+拿到这个令牌就可以登陆到 dashboard 了
