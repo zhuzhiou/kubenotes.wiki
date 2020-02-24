@@ -1,5 +1,3 @@
-# 安装 kubernetes dashboard
-
 ## kubernetes dashboard
 
 `kubernetes dashboard` 是基于web的kubernetes用户界面，它提供一个可视化的 Web 界面来查看当前集群的各种信息。用户可以用 `kubernetes dashboard` 部署容器化的应用、监控应用的状态、执行故障排查任务以及管理 Kubernetes 各种资源。
@@ -10,19 +8,19 @@
 
 部署命令在官网就有，就是我们熟悉的 manifest 文件部署
 ```
-$ kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.0.0-rc5/aio/deploy/recommended.yaml
+λ kubectl apply -f https://raw.githubusercontent.com/kubernetes/dashboard/v2.0.0-rc5/aio/deploy/recommended.yaml
 The connection to the server raw.githubusercontent.com was refused - did you specify the right host or port?
 ```
 
 这个提示是因为无法访问上面这个地址，使用浏览打开`https://github.com/kubernetes/dashboard/blob/v2.0.0-rc5/aio/deploy/recommended.yaml`，复制内容到本地。
 
 ```
-kubectl apply -f recommended.yaml
+λ kubectl apply -f recommended.yaml
 ```
 
 我们查看容器列表，可以看到容器的状态最终变为Running，这表示已正常运行
 ```
-$ kubectl -n kubernetes-dashboard get pod -w
+λ kubectl -n kubernetes-dashboard get pod -w
 NAME                                         READY   STATUS              RESTARTS   AGE
 dashboard-metrics-scraper-7f5767668b-52ktl   1/1     Running             0          3s
 kubernetes-dashboard-57b4bcc994-d255b        0/1     ContainerCreating   0          3s
@@ -33,11 +31,11 @@ kubernetes-dashboard-57b4bcc994-d255b        1/1     Running             0      
 
 修改spec.type为NodePort
 ```
-$ kubectl -n kubernetes-dashboard edit svc kubernetes-dashboard
+λ kubectl -n kubernetes-dashboard edit svc kubernetes-dashboard
 ```
 查看port
 ```
-kubectl -n kubernetes-dashboard get svc 
+λ kubectl -n kubernetes-dashboard get svc 
 NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)         AGE
 dashboard-metrics-scraper   ClusterIP   10.97.249.220   <none>        8000/TCP        9m34s
 kubernetes-dashboard        NodePort    10.106.245.5    <none>        443:32360/TCP   9m34s
@@ -50,7 +48,7 @@ kubernetes-dashboard        NodePort    10.106.245.5    <none>        443:32360/
 查看 apiserver proxy 的地址
 
 ```
-$ kubectl cluster-info
+λ kubectl cluster-info
 Kubernetes master is running at https://192.168.1.129:6443
 KubeDNS is running at https://192.168.1.129:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
 ```
@@ -60,13 +58,13 @@ KubeDNS is running at https://192.168.1.129:6443/api/v1/namespaces/kube-system/s
 https://192.168.1.129:6443/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/
 ```
 
-> 除非你的浏览器安装了apiserver客户端证书，否则会提示403无权访问
+> 除非你的浏览器安装了 apiserver 客户端证书，否则会提示403无权访问
 
 #### 使用 cfssl 生成用户证书
 
 新建一个证书请求
 ```
-$ cat << EOF > zhuzhiou-csr.json 
+λ cat << EOF > zhuzhiou-csr.json 
 {
   "CN": "zhuzhiou",
   "hosts": [
@@ -86,12 +84,12 @@ EOF
 
 生成证书
 ```
-$ cfssl gencert -ca /etc/kubernetes/pki/ca.crt -ca-key /etc/kubernetes/pki/ca.key zhuzhiou-csr.json | cfssljson -bare zhuzhiou
+λ cfssl gencert -ca /etc/kubernetes/pki/ca.crt -ca-key /etc/kubernetes/pki/ca.key zhuzhiou-csr.json | cfssljson -bare zhuzhiou
 ```
 
 转为pk12格式
 ```
-$ openssl pkcs12 -export -clcerts -inkey zhuzhiou-key.pem -in zhuzhiou.pem -out zhuzhiou.p12 -name "192.168.1.129"
+λ openssl pkcs12 -export -clcerts -inkey zhuzhiou-key.pem -in zhuzhiou.pem -out zhuzhiou.p12 -name "192.168.1.129"
 ```
 
 在你的操作系统里导入这个 `pkcs12` 证书，再次打开浏览器访问 `https://192.168.1.129:6443/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/` ，不再出现 403 提示。
@@ -101,7 +99,7 @@ $ openssl pkcs12 -export -clcerts -inkey zhuzhiou-key.pem -in zhuzhiou.pem -out 
 除了在浏览器安装证书，kubectl proxy也可以处理认证。
 
 ```
-$ kubectl proxy
+λ kubectl proxy
 ```
 
 > 注意：该命令需要配置 KubeConfig 文件才能正常运行
@@ -117,23 +115,23 @@ http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kube
 
 创建一个管理员
 ```
-$ kubectl -n kubernetes-dashboard create sa administrator
+λ kubectl -n kubernetes-dashboard create sa administrator
 ```
 
 授权
 ```
-$ kubectl create clusterrolebinding kubernetes-dashboard:administrator --clusterrole=cluster-admin --serviceaccount=kubernetes-dashboard:administrator
+λ kubectl create clusterrolebinding kubernetes-dashboard:administrator --clusterrole=cluster-admin --serviceaccount=kubernetes-dashboard:administrator
 ```
 
 获取令牌名称
 ```
-$ kubectl -n kubernetes-dashboard get sa administrator -o jsonpath='{.secrets[*].name}'
+λ kubectl -n kubernetes-dashboard get sa administrator -o jsonpath='{.secrets[*].name}'
 administrator-token-chg5t
 ```
 
 获取令牌
 ```
-$ kubectl -n kubernetes-dashboard describe secret administrator-token-chg5t
+λ kubectl -n kubernetes-dashboard describe secret administrator-token-chg5t
 ...
 token:      eyJhbGciOiJSUzI1NiIsImtpZCI6IiJ9.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9uYW1lc3BhY2UiOiJrdWJlcm5ldGVzLWRhc2hib2FyZCIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VjcmV0Lm5hbWUiOiJhZG1pbmlzdHJhdG9yLXRva2VuLWNoZzV0Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9zZXJ2aWNlLWFjY291bnQubmFtZSI6ImFkbWluaXN0cmF0b3IiLCJrdWJlcm5ldGVzLmlvL3NlcnZpY2VhY2NvdW50L3NlcnZpY2UtYWNjb3VudC51aWQiOiIyYjVlODExYi1jZDliLTQwZTQtYjc5MS1hNTgyYWZiYjVhMGMiLCJzdWIiOiJzeXN0ZW06c2VydmljZWFjY291bnQ6a3ViZXJuZXRlcy1kYXNoYm9hcmQ6YWRtaW5pc3RyYXRvciJ9.bddsoUFPPczp1Z2Fs4ZaJX-5jzjA9ZczC0mUYehOcd3nfVoOTpjsgg7M9a82QWjjrevdprWgh5zgUZM5JSjcwTgxR_Dt3kgL-TuFz9-QNVYfdh8nM9ELIhZ2nb7bwm4GHbwW1NYVfVSIJNfDTcSQ2FoI9vQg7FSSxipeyRANPXJYrEi-Xuh731ognMKb64azaRzgKlSPdSNdTNjUuok-6UvfGRJcg7qmTEilfgyIZH5ykdNvB-nJ057rYiRW5Y9GWdRPg3eMzC7u2x5OuKBkoWg-9uR5Idg80mhlUGEUWF83lZr-If-iPM6JnV95OYiwTqttjcxu9taBmBwBClY4wA
 ```
