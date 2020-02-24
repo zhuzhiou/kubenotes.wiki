@@ -139,7 +139,7 @@ token:      eyJhbGciOiJSUzI1NiIsImtpZCI6IiJ9.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2V
 
 # 安装 metrics-server
 
-资源使用情况的监控可以通过 Metrics API的形式获取，具体的组件为Metrics Server，可以点开链接https://github.com/kubernetes-sigs/metrics-server/了解更多
+资源使用情况的监控可以通过 Metrics API的形式获取，具体的组件为Metrics Server，可以点开链接[https://github.com/kubernetes-sigs/metrics-server/](https://github.com/kubernetes-sigs/metrics-server/)了解更多
 
 官网的安装教程，也是很简单的：
 ```
