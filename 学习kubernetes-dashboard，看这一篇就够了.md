@@ -1,4 +1,4 @@
-## kubernetes dashboard
+# kubernetes dashboard
 
 `kubernetes dashboard` 是基于web的kubernetes用户界面，它提供一个可视化的 Web 界面来查看当前集群的各种信息。用户可以用 `kubernetes dashboard` 部署容器化的应用、监控应用的状态、执行故障排查任务以及管理 Kubernetes 各种资源。
 
@@ -137,3 +137,40 @@ token:      eyJhbGciOiJSUzI1NiIsImtpZCI6IiJ9.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2V
 ```
 
 拿到这个令牌就可以登陆到 dashboard 了
+
+# 安装 metrics-server
+
+资源使用情况的监控可以通过 Metrics API的形式获取，具体的组件为Metrics Server，可以点开链接https://github.com/kubernetes-sigs/metrics-server/了解更多
+
+官网的安装教程，也是很简单的：
+```
+λ kubectl create -f deploy/kubernetes/
+```
+
+但如果按官方的部署文件安装，有可能会遇到一些问题：
+
+1. 无法下载k8s.gcr.io/metrics-server-amd64镜像
+2. 无法解释集群的主机名，日志出现 no such host 这样的关键字
+
+对于第1个问题，使用国内镜像就可以了，第2个问题有2个思路，一个思路是在coredns添加主机记录，另一个思路是配置metrics server优先使用ip地址，以下是 metrics-server-deployment.yaml 修改处
+
+```
+λ git diff metrics-server-deployment.yaml 
+diff --git a/deploy/kubernetes/metrics-server-deployment.yaml b/deploy/kubernetes/metrics-server-deployment.yaml
+index e4bfeaf..9595be3 100644
+--- a/deploy/kubernetes/metrics-server-deployment.yaml
++++ b/deploy/kubernetes/metrics-server-deployment.yaml
+@@ -29,10 +29,11 @@ spec:
+         emptyDir: {}
+       containers:
+       - name: metrics-server
+-        image: k8s.gcr.io/metrics-server-amd64:v0.3.6
++        image: registry.aliyuncs.com/google_containers/metrics-server-amd64:v0.3.6
+         args:
+           - --cert-dir=/tmp
+           - --secure-port=4443
++          - --kubelet-preferred-address-types=InternalIP,Hostname
+         ports:
+         - name: main-port
+           containerPort: 4443
+```
