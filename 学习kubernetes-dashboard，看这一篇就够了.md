@@ -27,22 +27,6 @@ kubernetes-dashboard-57b4bcc994-d255b        0/1     ContainerCreating   0      
 kubernetes-dashboard-57b4bcc994-d255b        1/1     Running             0          10s
 ```
 
-### 通过NodePort服务访问
-
-修改spec.type为NodePort
-```
-λ kubectl -n kubernetes-dashboard edit svc kubernetes-dashboard
-```
-查看port
-```
-λ kubectl -n kubernetes-dashboard get svc 
-NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)         AGE
-dashboard-metrics-scraper   ClusterIP   10.97.249.220   <none>        8000/TCP        9m34s
-kubernetes-dashboard        NodePort    10.106.245.5    <none>        443:32360/TCP   9m34s
-```
-
-32360就是集群节点的端口，现在我们浏览器可以访问如下地址`http://192.168.1.129:32360`
-
 ### 通过 apiserver  访问
 
 查看 apiserver proxy 的地址
@@ -108,6 +92,21 @@ EOF
 ```
 http://localhost:8001/api/v1/namespaces/kubernetes-dashboard/services/https:kubernetes-dashboard:/proxy/
 ```
+### 通过NodePort服务访问
+
+修改spec.type为NodePort
+```
+λ kubectl -n kubernetes-dashboard edit svc kubernetes-dashboard
+```
+查看port
+```
+λ kubectl -n kubernetes-dashboard get svc 
+NAME                        TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)         AGE
+dashboard-metrics-scraper   ClusterIP   10.97.249.220   <none>        8000/TCP        9m34s
+kubernetes-dashboard        NodePort    10.106.245.5    <none>        443:32360/TCP   9m34s
+```
+
+32360就是集群节点的端口，现在我们浏览器可以访问如下地址`http://192.168.1.129:32360`
 
 ### 使用令牌登陆
 
