@@ -1,3 +1,3 @@
 Welcome to the kubenotes wiki!
 
-[安装 kubernetes dashboard 详细步骤](https://github.com/zhuzhiou/kubenotes/wiki/%E5%AE%89%E8%A3%85-kubernetes-dashboard)
+[学习kubernetes dashboard，看这一篇就够了](https://github.com/zhuzhiou/kubenotes/wiki/%E5%AD%A6%E4%B9%A0kubernetes-dashboard%EF%BC%8C%E7%9C%8B%E8%BF%99%E4%B8%80%E7%AF%87%E5%B0%B1%E5%A4%9F%E4%BA%86)
