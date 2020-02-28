@@ -1,10 +1,10 @@
-# kubernetes plugin
+## 系统环境
 
-插件首页: https://plugins.jenkins.io/kubernetes
+* centos 7.7.1908
+* kubernetes 1.15.7
+* jenkins 2.204.2
 
-代码托管：https://github.com/jenkinsci/kubernetes-plugin
-
-## 前提条件
+## 前置条件
 
 * jenkins与kubernetes在同一个集群
 * kubernetes集群支持动态卷
@@ -141,3 +141,9 @@ podTemplate(serviceAccount: 'jenkins', containers: [
   }
 }
 ```
+
+## 参考链接
+
+插件首页: https://plugins.jenkins.io/kubernetes
+
+插件源码：https://github.com/jenkinsci/kubernetes-plugin
