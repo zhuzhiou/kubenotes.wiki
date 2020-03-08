@@ -157,8 +157,9 @@ error execution phase preflight: [preflight] Some fatal errors occurred:
 
 这一次的错误提示不一样了，因为 kubeadm 从 https://k8s.gcr.io/ 拉取镜像，这个地址目前是无法正常访问的，幸运的是，kubeadm从1.15版本开始，提供了一个可选的 --image-repository 参数，可以改变这个默认的下载地址。
 
-### 创建集群的主节点
+### 初始化主节点
 
+后面会安装 flannel 这个网络插件，这个插件默认的网络是 10.244.0.0/16。
 ```
 λ kubeadm init --kubernetes-version=v1.15.10 \
 --image-repository registry.aliyuncs.com/google_containers \
@@ -231,7 +232,8 @@ Then you can join any number of worker nodes by running the following on each as
 kubeadm join 192.168.1.130:6443 --token sibcop.trny7l1chwru6q3v \
     --discovery-token-ca-cert-hash sha256:8ed24eef5b385607bfb636247ea0664508cd1657a041dd21198516053574db34
 ```
-master 机器创建 kubeconfig
+
+控制台里有提示，可以在当前用户下创建 kubeconfig
 
 ```
 λ mkdir -p $HOME/.kube
@@ -239,9 +241,19 @@ master 机器创建 kubeconfig
 λ sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-其它节点加入集群
+### 其它节点加入集群
 
 ```
 λ kubeadm join 192.168.1.130:6443 --token sibcop.trny7l1chwru6q3v \
     --discovery-token-ca-cert-hash sha256:8ed24eef5b385607bfb636247ea0664508cd1657a041dd21198516053574db34
 ```
+
+### 安装 Pod 网络插件
+
+在前面的初始化主节点时，我们设置 --Pod-network-cidr 来指定网络驱动的 CIDR。 现在我们可以使用下列命令安装网络插件：
+
+```
+kubectl apply -f flannel/Documentation/kube-flannel.yml
+```
+
+下一步，我们可以继续安装 DashBoard
