@@ -5,7 +5,7 @@ kubeadm init
 kubeadm join
 ```
 
-## 环境准备
+### 环境准备
 
 - 一台或多台已安装 CentOS7 的主机或虚拟机
 - 每台机器4 GB 以上的内存
