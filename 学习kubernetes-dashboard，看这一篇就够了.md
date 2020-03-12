@@ -108,6 +108,33 @@ kubernetes-dashboard        NodePort    10.106.245.5    <none>        443:32360/
 
 32360就是集群节点的端口，现在我们浏览器可以访问如下地址`http://192.168.1.129:32360`
 
+### 通过 Ingress 访问
+如果集群安装了 ingress-nginx 组件，还可能通过 Ingress 的方式进行访问，下面是一个示例
+```
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: kubernetes-dashboard
+  namespace: kubernetes-dashboard
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-passthrough: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+spec:
+  tls:
+    - hosts:
+      - dashboard.zhuzhiou.com
+      secretName: kubernetes-dashboard-certs
+  rules:
+  - host: dashboard.zhuzhiou.com
+    http:
+      paths:
+      - backend:
+          serviceName: kubernetes-dashboard
+          servicePort: 443
+```
+* nginx.ingress.kubernetes.io/ssl-passthrough：不校验客户端的证书，直接转发到后端的service（spec.tls.secretName可以不填）
+* nginx.ingress.kubernetes.io/backend-protocol：后端的 service 为 https 协议
+
 ### 使用令牌登陆
 
 上面浏览器打开的 `kubernetes dashboard`，是需要通过config或者token授权才能登陆，但是dashboard本身不提供授权，因为dashborad是一个pod，实际上我们是使用这个pod认证到k8s的集群中去的，我们需要为dashborad的pod提供config或者token认证，所以这里的认证主体应该是serviceaccount
